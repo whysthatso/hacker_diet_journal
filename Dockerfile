@@ -1,12 +1,12 @@
-FROM ruby:3.1-buster
+# Node only builds the assets.
+FROM node:26-slim AS node
 
-ADD https://dl.yarnpkg.com/debian/pubkey.gpg /tmp/yarn-pubkey.gpg
-RUN apt-key add /tmp/yarn-pubkey.gpg && rm /tmp/yarn-pubkey.gpg
-RUN echo "deb http://dl.yarnpkg.com/debian/ stable main" > /etc/apt/sources.list.d/yarn.list
-RUN curl -fsSL https://deb.nodesource.com/setup_18.x | bash -
+FROM ruby:4.0-trixie
 
-RUN apt-get update && apt-get install -qq -y --no-install-recommends \
-      nodejs yarn
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm && \
+    npm install --global yarn@1.22.22
 
 RUN mkdir /app
 WORKDIR /app
@@ -21,6 +21,6 @@ COPY . ./
 
 RUN bundle exec rake assets:precompile
 
-CMD bundle exec rake db:migrate && \
-    SECRET_KEY_BASE=$(bundle exec rake secret) \
-    bundle exec rails s -b '0.0.0.0'
+CMD export SECRET_KEY_BASE=$(bundle exec rails secret) && \
+    bundle exec rake db:migrate && \
+    exec bundle exec rails s -b '0.0.0.0'

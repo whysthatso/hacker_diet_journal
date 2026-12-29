@@ -23,3 +23,8 @@ test:
 production:
   <<: *default
   database: db/production.sqlite3
+  # The deployment mounts only this one file. Rails' default WAL mode would keep
+  # recent writes in a -wal file beside it, which is lost with the container.
+  pragmas:
+    journal_mode: delete
+    synchronous: full

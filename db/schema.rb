@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2022_09_19_202921) do
+ActiveRecord::Schema[8.1].define(version: 2022_10_10_160155) do
   create_table "intakes", force: :cascade do |t|
     t.string "description"
     t.integer "ean"
@@ -18,12 +18,12 @@ ActiveRecord::Schema[7.0].define(version: 2022_09_19_202921) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "common_portion"
-    t.datetime "OneTime"
+    t.datetime "one_time"
   end
 
   create_table "measurements", force: :cascade do |t|
     t.float "weight"
-    t.datetime "when"
+    t.datetime "measured_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
   end
