@@ -2,16 +2,28 @@ name: Docker Image CI
 
 on:
   push:
-    branches: [ "release/*" ]
+    tags: [ "*" ]
+
+permissions:
+  contents: read
+  packages: write
 
 jobs:
 
-  build:
+  publish:
 
     runs-on: ubuntu-latest
+
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}:${{ github.ref_name }}
 
     steps:
     - uses: actions/checkout@v7
     - name: Build the Docker image
-      # A tag can't contain slashes, so release/1.2 becomes 1.2.
-      run: docker build . --file Dockerfile --tag "whysthatso/hacker_diet_journal:${GITHUB_REF_NAME#release/}"
+      run: docker build . --file Dockerfile --tag "$IMAGE"
+    - name: Log in to the GitHub container registry
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: echo "$GITHUB_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+    - name: Push the Docker image
+      run: docker push "$IMAGE"
